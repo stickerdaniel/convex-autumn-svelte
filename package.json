@@ -65,7 +65,7 @@
 		"test:e2e": "playwright test",
 		"test:e2e:smoke": "playwright test --grep @smoke",
 		"test": "bun run test:contracts && bun run test:unit",
-		"test:contracts": "tsc --noEmit -p tsconfig.contracts.json && vitest run tests/contracts",
+		"test:contracts": "tsc --noEmit -p tests/contracts/tsconfig.json && vitest run tests/contracts",
 		"test:unit": "vitest run tests/unit",
 		"test:compat": "bun run package && node scripts/check-consumers.mjs"
 	},
@@ -143,5 +143,23 @@
 	},
 	"overrides": {
 		"vite": "8.3.8"
+	},
+	"prettier": {
+		"useTabs": true,
+		"singleQuote": true,
+		"trailingComma": "none",
+		"printWidth": 100,
+		"plugins": [
+			"prettier-plugin-svelte",
+			"prettier-plugin-tailwindcss"
+		],
+		"overrides": [
+			{
+				"files": "*.svelte",
+				"options": {
+					"parser": "svelte"
+				}
+			}
+		]
 	}
 }

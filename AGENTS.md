@@ -5,6 +5,19 @@
   Example: `Implemented with Claude Opus 5.5 (xhigh) and reviewed with GPT-6 Pro (max) in Claude Code via T3 Code.`
   Effort is the run's reasoning setting. Read it for each model where the run reports it: the host's thread settings (T3 Code: `modelSelection`), launch flags, the environment (`$CLAUDE_EFFORT`), a subagent's definition or a delegate call. Humans are `Human`. Ask for other unknown values.
 
+## Releasing
+
+A `feat`, `fix` or breaking pull request adds `changelog.d/<PR number>.<type>.md` with one user-facing sentence of at most 90 characters; the Changelog check requires it.
+
+The version bump goes in its own PR, `chore(release): Release vX.Y.Z`. It sets the version and folds the fragments into `CHANGELOG.md` (needs `uv`):
+
+```bash
+npm version <major|minor|patch> --no-git-tag-version
+uvx --from towncrier==26.9.0 towncrier build --version "$(jq -r .version package.json)" --yes
+```
+
+Merging it runs `.github/workflows/release.yml`. The release stops before the live billing run when a fragment is left or the section is missing. After the npm publish, the run tags the merge commit and creates the GitHub Release from the section.
+
 This project is a Svelte 5 reactive wrapper for Convex Autumn billing. It provides type-safe, reactive billing and subscription management for Svelte applications using Svelte 5 runes and best practices.
 
 **Convex dashboard:** [Default Environment Variables](https://dashboard.convex.dev/t/daniel-sticker-name/convex-autumn-svelte/settings#env-vars) — set under the **Preview** scope so each `convex deploy --preview-create` deployment in CI inherits them: `ENABLE_E2E_HARNESS=1`, `AUTUMN_SECRET_KEY`, `AUTH_E2E_TEST_SECRET_PRIMARY`, `AUTH_E2E_TEST_SECRET_SECONDARY`, `JWT_PRIVATE_KEY`, `JWKS`, plus any auth provider secrets exercised by E2E.

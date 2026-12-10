@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       publish: ${{ steps.gate.outputs.publish }}
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -68,6 +69,38 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: Checkout the changelog
+        if: steps.gate.outputs.publish == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            CHANGELOG.md
+            changelog.d
+          sparse-checkout-cone-mode: false
+
+      # A leftover fragment, a missing section or an entry over 90 characters
+      # stops the release here, before the live billing run and the publish.
+      - name: Check the release notes
+        if: steps.gate.outputs.publish == 'true'
+        uses: stickerdaniel/pr-guardrails@4b915d99be86195c99cdd2938a2d6c4dfba84934 # v1.2.0
+        with:
+          check: release-notes
+          release-version: ${{ needs.verify.outputs.version }}
+          notes-file: ${{ runner.temp }}/notes.md
+
+      - name: Hand the notes to the release job
+        id: notes
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          delimiter="notes-$(openssl rand -hex 16)"
+          {
+            echo "notes<<$delimiter"
+            cat "$RUNNER_TEMP/notes.md"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
 
   release-e2e:
     name: Verify release billing flows
@@ -127,3 +160,38 @@ jobs:
           fi
           npm publish "$tarball" --access public --ignore-scripts --registry https://registry.npmjs.org/
           echo "Published @stickerdaniel/convex-autumn-svelte@$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs no repository code: it holds the only write token.
+  github-release:
+    name: Create the GitHub Release
+    needs: [verify, release-gate, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.verify.outputs.version }}
+      NOTES: ${{ needs.release-gate.outputs.notes }}
+    steps:
+      - name: Tag the release commit
+        run: |
+          set -euo pipefail
+          tagged=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n1 | cut -f1)
+          if [ -z "$tagged" ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          elif [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::$TAG points at $tagged, not $GITHUB_SHA"
+            exit 1
+          fi
+
+      - name: Create the GitHub Release
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already has a release"
+            exit 0
+          fi
+          printf '%s\n' "$NOTES" >"$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --notes-file "$RUNNER_TEMP/notes.md"

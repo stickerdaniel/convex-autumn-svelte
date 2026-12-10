@@ -7,3 +7,4 @@ scratch/
 dist/
 build/
 .svelte-kit/
+CHANGELOG.md

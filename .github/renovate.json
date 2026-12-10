@@ -1,6 +1,10 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:best-practices"],
+	"extends": [
+		"config:best-practices",
+		"github>stickerdaniel/pr-guardrails#4b915d99be86195c99cdd2938a2d6c4dfba84934"
+	],
+	"description": "pr-guardrails v1.2.0",
 	"schedule": ["before 6am on Monday"],
 	"vulnerabilityAlerts": {
 		"enabled": true,
@@ -9,8 +13,9 @@
 	},
 	"packageRules": [
 		{
-			"description": "Group all non-major updates together",
+			"description": "Group all non-major updates together; pr-guardrails keeps the group of its preset",
 			"matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+			"matchPackageNames": ["!stickerdaniel/pr-guardrails"],
 			"groupName": "all non-major dependencies",
 			"groupSlug": "all-minor-patch"
 		},

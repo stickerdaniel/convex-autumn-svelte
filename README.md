@@ -5,6 +5,8 @@
   <a href="https://github.com/stickerdaniel/convex-autumn-svelte/blob/main/LICENSE" target="_blank"><img src="https://img.shields.io/badge/License-MIT-brightgreen?labelColor=32383f" alt="License"></a>
 </p>
 
+> This repository is archived because the Convex Autumn component has not been maintained.
+
 **Reactive Svelte 5 bindings for [Autumn billing](https://useautumn.com) with [Convex](https://convex.dev)** - Make subscription billing and feature access control effortless in your Svelte applications.
 
 ## Features

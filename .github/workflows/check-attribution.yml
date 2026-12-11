@@ -16,6 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check agent attribution and hidden Unicode
-        uses: stickerdaniel/post-no-bills@308298394473ed80000cc5082ae93a1c5bc8563e # v4.1.0
+        uses: stickerdaniel/post-no-bills@d6c310f1b2c1f30a7f790b82f4a6d670461e17d9 # v4.1.3
         with:
           model-attribution: host
